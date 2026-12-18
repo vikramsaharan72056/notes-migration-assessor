@@ -5,18 +5,35 @@ It reads DXL design exports, finds what will be hard to move, maps every design 
 an Azure target, decides **retire / migrate / rebuild** per application, estimates effort,
 and plans migration waves. Output: an HTML report, a Markdown report and JSON.
 
-This is the step before a migration such as the one in `../notes-azure-lab`: decide what
-moves, in what order, and how much work it is.
+This is the step before a migration such as
+[COMS to IEFMS](https://github.com/vikramsaharan72056/notes-azure-lab): decide what moves, in what order, and how
+much work it is.
 
 ```bash
 npm install
 npm run samples    # writes 7 sample DXL exports + usage.json into samples/
 npm run assess     # writes reports/assessment.{html,md,json}
-npm test           # 14 tests
+npm test           # 19 tests
 npm run typecheck
 ```
 
 Your own exports: `npx tsx src/cli.ts <folder with .dxl files> <output folder> [--as-of=YYYY-MM-DD]`.
+
+## Web app
+
+```bash
+npm run dev                      # http://localhost:8080
+docker build -t notes-migration-assessor . && docker run -p 8080:8080 notes-migration-assessor
+```
+
+- `/` upload DXL exports (and optionally `usage.json`), see the report, download Markdown or JSON
+- `/sample` the sample portfolio report
+- `POST /api/assess` with `{ "files": [{ "name": "app.dxl", "content": "<xml...>" }] }`
+
+Uploads are processed in memory and never stored; up to 50 files / 25 MB. XML with custom entities is
+refused (no entity-expansion attacks). The report is shown in a sandboxed iframe and every value from the
+design is HTML-escaped. CI (`.github/workflows/ci.yml`) runs the tests, smoke-tests the container and
+publishes `ghcr.io/vikramsaharan72056/notes-migration-assessor`; `deploy/docker-compose.yml` runs it on a server.
 
 ## Input
 
@@ -127,6 +144,7 @@ src/rules.ts         risk rules and the line scanner
 src/assess.ts        Azure mapping, complexity, decision, effort, waves
 src/report.ts        HTML / Markdown / JSON
 src/cli.ts           command line
+src/server.ts        web app (upload + sample report), src/web.ts the page, src/serve.ts the entry point
 src/make-samples.ts  sample portfolio generator
 src/assessor.test.ts tests
 ```

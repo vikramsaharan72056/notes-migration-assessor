@@ -1,0 +1,14 @@
+# On the server: docker compose -f deploy/docker-compose.yml up -d
+# Served at https://iefms.veltora.tech/assessor/ (nginx strips the prefix), behind the same Cloudflare Access gate.
+name: assessor
+services:
+  assessor:
+    image: ghcr.io/vikramsaharan72056/notes-migration-assessor:${IMAGE_TAG:-latest}
+    ports: ["127.0.0.1:${ASSESSOR_PORT:-8192}:8080"]
+    mem_limit: 128m
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

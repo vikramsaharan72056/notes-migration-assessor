@@ -7,7 +7,10 @@
     "samples": "tsx src/make-samples.ts",
     "assess": "tsx src/cli.ts samples reports --as-of=2026-12-17",
     "test": "tsx --test src/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/serve.js",
+    "dev": "tsx src/serve.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1"
