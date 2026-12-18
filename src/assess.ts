@@ -53,7 +53,12 @@ export function classify(app: AppDesign, usage: Usage, findings: Finding[], cx: 
   const users = usage.activeUsers90d;
   const critical = usage.criticality === 'high';
 
-  const unused = users === 0 || (idleDays !== undefined && idleDays > 365 && (users ?? 0) <= 5);
+  // Retiring needs evidence of no use. Without usage data an old app is only a candidate: someone must check the
+  // Domino activity logs (or the database's User Activity) first, so it is assessed as if it were in use.
+  if (users === undefined && idleDays !== undefined && idleDays > 365) {
+    reasons.push(`no data change for ${idleDays} days, but usage is unknown: collect 90-day activity before retiring it`);
+  }
+  const unused = users === 0 || (users !== undefined && idleDays !== undefined && idleDays > 365 && users <= 5);
   if (unused && !critical) {
     if (users === 0) reasons.push('no active users in the last 90 days');
     if (idleDays !== undefined && idleDays > 365) reasons.push(`no data change for ${idleDays} days`);

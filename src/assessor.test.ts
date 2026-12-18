@@ -116,6 +116,25 @@ test('retire when unused, unless the owner marks it critical', () => {
   assert.equal(assessApp(busy, { activeUsers90d: 50 }, AS_OF).decision, 'migrate');
 });
 
+test('old data but no usage figures: not retired, flagged for a usage check', () => {
+  const idle = parseDxl(dxl('', { dataMod: '20230101T000000,00+05' }));
+  const a = assessApp(idle, {}, AS_OF);
+  assert.equal(a.decision, 'migrate');
+  assert.ok(a.reasons.some((r) => r.includes('usage is unknown')));
+});
+
+test('LotusScript: %REM blocks are comments; {..} and |..| strings may hold quotes and span lines', () => {
+  const remBlock = parseDxl(dxl(agent('A', '%REM\n  Notes: we used to Declare Function GetTickCount Lib "kernel32" () As Long\n%END REM\nPrint 1')));
+  assert.deepEqual(rules(remBlock), []);
+  // An apostrophe inside {...} is not a comment, so the Shell call after it is still found (and on the right line).
+  const braces = parseDxl(dxl(agent('A', 'msg = {It\'s line one\nand it\'s line two} : Call Shell("cmd.exe /c del x")')));
+  const shell = findRisks(braces).find((f) => f.rule === 'SHELL_EXEC');
+  assert.deepEqual(shell?.lines, [2]);
+  const bars = parseDxl(dxl(agent('A', 'msg = |Don\'t || stop| : Call Shell("x")')));
+  assert.ok(rules(bars).includes('SHELL_EXEC'));
+  assert.equal(stripLsComment('x = |it\'s| \' note'), "x = |it's| ");
+});
+
 test('a critical blocker forces rebuild, and effort grows with it', () => {
   const simple = parseDxl(dxl(agent('A', 'Print 1')));
   const blocked = parseDxl(dxl(agent('A', 'Declare Function F Lib "user32" () As Long')));

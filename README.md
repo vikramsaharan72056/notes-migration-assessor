@@ -13,7 +13,7 @@ much work it is.
 npm install
 npm run samples    # writes 7 sample DXL exports + usage.json into samples/
 npm run assess     # writes reports/assessment.{html,md,json}
-npm test           # 19 tests
+npm test           # 21 tests
 npm run typecheck
 ```
 
@@ -60,8 +60,11 @@ reads:
 
 ## Risk rules
 
-LotusScript is scanned line by line with comments (`'` and `REM`) removed; formulas with
-`REM {...}` removed. Repeated hits in one element become one finding with all line numbers.
+LotusScript is scanned line by line after comments are removed: `'` to the end of the line, `REM`
+statements and `%REM ... %END REM` blocks. String literals are respected in all three LotusScript forms
+(`"..."`, and `{...}` / `|...|`, which may span lines), so an apostrophe inside a string is not mistaken
+for a comment. Formulas have `REM {...}` removed. Repeated hits in one element become one finding with
+all line numbers. The rules are pattern matches: they find what to look at, and a person confirms it.
 
 | Rule | Severity | What it catches | Azure approach |
 |---|---|---|---|
@@ -103,6 +106,8 @@ LotusScript is scanned line by line with comments (`'` and `REM`) removed; formu
 
 1. **Retire** when there are no active users, or no data change for over a year with 5 or
    fewer users, unless the owner marked it critical. Data goes to a read-only archive in Blob Storage.
+   An application with old data but **no usage figures** is not retired: it is flagged so someone
+   checks its activity first.
 2. **Rebuild** when there is a critical blocker, high complexity, or 3+ high-severity risks.
 3. **Migrate** everything else onto the standard React + API + SQL template.
 
@@ -111,7 +116,9 @@ plus 8 / 4 / 2 / 0.5 per critical / high / medium / low finding. Below 15 is low
 
 ## Effort model
 
-Planning estimate, not a quote. Data migration 8 h + 4 h per 10,000 documents; form 4 h +
+Planning estimate, not a quote. The hour figures below are starting assumptions, not measurements:
+on a real programme you calibrate them against the first one or two applications you actually move,
+then re-run the assessment. Data migration 8 h + 4 h per 10,000 documents; form 4 h +
 0.5 h per field; view 2 h; agent 4 h + 1 h per 20 lines; library 1 h per 30 lines; security
 4 h + 2 h per role; each finding its rule's hours (+25% per repeat). Rebuild multiplies build
 items by 1.5. Then +20% testing and +15% contingency. Retire: archive 8 h + 2 h per 20,000

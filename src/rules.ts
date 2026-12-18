@@ -115,17 +115,58 @@ export const CODE_RULES: CodeRule[] = [
   },
 ];
 
-/** Removes a LotusScript comment (' or REM) from one line, respecting string literals. */
-export function stripLsComment(line: string): string {
-  if (/^\s*REM\b/i.test(line)) return '';
-  let inStr = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === '"') inStr = !inStr;
-    else if (c === "'" && !inStr) return line.slice(0, i);
+/**
+ * Removes LotusScript comments from a block of code and keeps every line (so line numbers stay right):
+ *   ' comment to the end of the line     REM statement     %REM ... %END REM block (Designer writes these)
+ * String literals are respected. LotusScript has three kinds: "..." (one line), {...} and |...| (both may span
+ * lines); inside a string, a doubled delimiter ("" || }}) stands for the character itself.
+ */
+export function stripLsComments(text: string): string {
+  const out: string[] = [];
+  let inRemBlock = false;
+  let closer: string | null = null; // the character that ends the string we are in
+  for (const line of text.split(/\r?\n/)) {
+    if (!closer) {
+      if (inRemBlock) {
+        if (/^\s*%END\s*REM\b/i.test(line)) inRemBlock = false;
+        out.push('');
+        continue;
+      }
+      if (/^\s*%REM\b/i.test(line)) {
+        inRemBlock = true;
+        out.push('');
+        continue;
+      }
+      if (/^\s*REM\b/i.test(line)) {
+        out.push('');
+        continue;
+      }
+    }
+    let kept = '';
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (closer) {
+        kept += c;
+        if (c === closer) {
+          if (line[i + 1] === closer) kept += line[++i];
+          else closer = null;
+        }
+        continue;
+      }
+      if (c === "'") break;
+      if (c === '"') closer = '"';
+      else if (c === '{') closer = '}';
+      else if (c === '|') closer = '|';
+      kept += c;
+    }
+    if (closer === '"') closer = null; // "..." strings end with the line
+    out.push(kept);
   }
-  return line;
+  return out.join('\n');
 }
+
+/** One line (kept for callers that work line by line). */
+export const stripLsComment = (line: string): string => stripLsComments(line);
 
 /** Removes formula comments REM {...} / REM "..."; . */
 export function stripFormulaComments(text: string): string {
@@ -133,10 +174,10 @@ export function stripFormulaComments(text: string): string {
 }
 
 function scanBlock(block: CodeBlock, add: (f: Omit<Finding, 'occurrences' | 'lines'>, line: number) => void) {
-  const text = block.language === 'formula' ? stripFormulaComments(block.text) : block.text;
+  const text =
+    block.language === 'formula' ? stripFormulaComments(block.text) : block.language === 'lotusscript' ? stripLsComments(block.text) : block.text;
   const lines = text.split(/\r?\n/);
-  lines.forEach((raw, i) => {
-    const line = block.language === 'lotusscript' ? stripLsComment(raw) : raw;
+  lines.forEach((line, i) => {
     if (!line.trim()) return;
     for (const rule of CODE_RULES) {
       if (!rule.langs.includes(block.language)) continue;
