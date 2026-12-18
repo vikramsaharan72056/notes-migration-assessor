@@ -56,7 +56,7 @@ const stdAcl = (group: string, roles: string[] = ['[Admin]']) => acl(roles, [
 const apps: Record<string, string> = {};
 
 apps['coms.dxl'] = database({
-  title: 'Correspondence Management (COMS)', path: 'apps/coms.nsf', replica: '4825871A0031C2E1', docs: 18400,
+  title: 'Complaint and Operations Management (COMS)', path: 'apps/coms.nsf', replica: '4825871A0031C2E1', docs: 18400,
   dataMod: '20261216T183000,00+05', designMod: '20250904T101500,00+05',
   acl: acl(['[Admin]', '[Approver]', '[Registry]'], [
     ['-Default-', 'noaccess'], ['Anonymous', 'noaccess'], ['LocalDomainServers', 'manager', 'servergroup'],

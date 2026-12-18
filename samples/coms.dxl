@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!DOCTYPE database>
-<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Correspondence Management (COMS)' path='apps/coms.nsf' replicaid='4825871A0031C2E1'>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Complaint and Operations Management (COMS)' path='apps/coms.nsf' replicaid='4825871A0031C2E1'>
 <databaseinfo dbid='4825871A0031C2E1' numberofdocuments='18400'><datamodified><datetime>20261216T183000,00+05</datetime></datamodified><designmodified><datetime>20250904T101500,00+05</datetime></designmodified></databaseinfo>
 <acl><role>[Admin]</role><role>[Approver]</role><role>[Registry]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='COMS Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='COMS Registry' level='editor' type='persongroup'><role>[Registry]</role></aclentry><aclentry name='COMS Approvers' level='author' type='persongroup'><role>[Approver]</role></aclentry><aclentry name='All Staff' level='author' type='persongroup'/></acl>
 <form name='Request'><code event='querysave'><lotusscript>Sub Querysave(Source As NotesUIDocument, Continue As Variant)

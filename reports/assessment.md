@@ -13,7 +13,7 @@ As of 2026-12-17. 7 applications, 40,810 documents.
 
 | Application | Decision | Wave | Complexity | Critical / high risks | Effort (days) |
 |---|---|---|---|---|---|
-| Correspondence Management (COMS) | Rebuild | 2 | high (67.5) | 0 / 7 | 32.4 |
+| Complaint and Operations Management (COMS) | Rebuild | 2 | high (67.5) | 0 / 7 | 32.4 |
 | IT Team Discussion | Retire | - | low (14) | 0 / 0 | 1.3 |
 | Policy Document Library | Migrate | 1 | low (13.4) | 0 / 0 | 7.2 |
 | Employee Directory | Migrate | 1 | low (14.8) | 0 / 1 | 7.5 |
@@ -24,7 +24,7 @@ As of 2026-12-17. 7 applications, 40,810 documents.
 ## Migration waves
 
 - **Wave 1:** Policy Document Library, Employee Directory, Purchase Approvals
-- **Wave 2:** Correspondence Management (COMS), HR Leave Requests
+- **Wave 2:** Complaint and Operations Management (COMS), HR Leave Requests
 
 External dependencies (outside this portfolio):
 - `budgets.nsf`: confirm the owner and whether it migrates first
@@ -52,7 +52,7 @@ External dependencies (outside this portfolio):
 | Hard-coded Domino server or hierarchical name | low | 3 | 4 |
 | Doclinks / Notes URLs | low | 1 | 1 |
 
-## Correspondence Management (COMS) (`apps/coms.nsf`)
+## Complaint and Operations Management (COMS) (`apps/coms.nsf`)
 
 **Decision: Rebuild.** High design complexity. 7 high-severity risks. Redesign as a custom React + API application rather than a like-for-like port.
 

@@ -4,7 +4,7 @@
     {
       "app": {
         "file": "coms.dxl",
-        "title": "Correspondence Management (COMS)",
+        "title": "Complaint and Operations Management (COMS)",
         "path": "apps/coms.nsf",
         "replicaId": "4825871A0031C2E1",
         "documents": 18400,
@@ -2216,7 +2216,7 @@
     {
       "wave": 2,
       "apps": [
-        "Correspondence Management (COMS)",
+        "Complaint and Operations Management (COMS)",
         "HR Leave Requests"
       ]
     }

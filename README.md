@@ -135,7 +135,7 @@ Cycles move together in one wave.
 
 | Application | Decision | Wave | Why |
 |---|---|---|---|
-| Correspondence Management (COMS) | rebuild | 2 | 7 high risks: UI-bound code, Readers/Authors, mail-in, cross-db |
+| Complaint and Operations Management (COMS) | rebuild | 2 | 7 high risks: UI-bound code, Readers/Authors, mail-in, cross-db |
 | HR Leave Requests | rebuild | 2 | reads Employee Directory; UI-bound prompts |
 | Purchase Approvals | rebuild | 1 | Win32 DLL call and Shell (critical) |
 | Employee Directory | migrate | 1 | simple; reads `names.nsf` (becomes Entra ID) |
