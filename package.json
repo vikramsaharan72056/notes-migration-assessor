@@ -1,0 +1,20 @@
+{
+  "name": "notes-migration-assessor",
+  "private": true,
+  "type": "module",
+  "description": "Assess Lotus Notes / Domino applications for migration to Azure: inventory, risks, Azure mapping and effort, from DXL design exports",
+  "scripts": {
+    "samples": "tsx src/make-samples.ts",
+    "assess": "tsx src/cli.ts samples reports --as-of=2026-12-17",
+    "test": "tsx --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

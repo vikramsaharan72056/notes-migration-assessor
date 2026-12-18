@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Purchase Approvals' path='apps/purchase.nsf' replicaid='4825812C00512AF3'>
+<databaseinfo dbid='4825812C00512AF3' numberofdocuments='4200'><datamodified><datetime>20261215T143000,00+05</datetime></datamodified><designmodified><datetime>20220318T094500,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Admin]</role><role>[Approver]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='Finance Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='Finance Users' level='author' type='persongroup'/></acl>
+<form name='PurchaseOrder'><body><richtext><par><field type='text' kind='editable' name='Vendor'/></par><par><field type='number' kind='editable' name='Amount'/></par><par><field type='keyword' kind='editable' name='CostCentre'/></par><par><field type='number' kind='computed' name='Budget'><code event='defaultvalue'><formula>@DbLookup("":"NoCache"; "CN=Fin01/O=Acme":"finance/budgets.nsf"; "(ByCentre)"; CostCentre; 3)</formula></code></field></par><par><field type='richtext' kind='editable' name='Quote'/></par><par><field type='keyword' kind='editable' name='Status'/></par><par><field type='authors' kind='computed' name='ApproverList'><code event='defaultvalue'><formula>"[Approver]"</formula></code></field></par></richtext></body></form>
+<view name='Awaiting Approval'><code event='selection'><formula>SELECT Form = "PurchaseOrder" &amp; Status = "Submitted"</formula></code><column itemname='Vendor'/><column itemname='Amount'/></view>
+<agent name='Export To Excel'><trigger type='actionsmenu'></trigger><documentset type='all'/><code event='action'><lotusscript>Declare Function GetUserNameA Lib "advapi32.dll" (Byval buf As String, size As Long) As Long
+
+Sub Initialize
+  Dim xl As Variant
+  Set xl = CreateObject("Excel.Application")
+  xl.Workbooks.Add
+  Dim user As String * 64
+  Call GetUserNameA(user, 64)
+  Dim tmp As String
+  tmp = Environ("TEMP")
+  Open "C:\Exports\po.csv" For Output As #1
+  Print #1, "Vendor,Amount"
+  Close #1
+  Call Shell("cmd /c copy C:\Exports\po.csv \\fileserver\finance\", 0)
+  Dim dir As String
+  dir = GetEnvironmentString("ExportDir", True)
+End Sub</lotusscript></code></agent>
+<agent name='Weekly Spend Report'><trigger type='scheduled'><schedule type='weekly' runlocation='specific' runserver='CN=Hub01/O=Acme'/></trigger><documentset type='all'/><code event='action'><lotusscript>Sub Initialize
+  Dim s As New NotesSession
+  Dim memo As New NotesDocument(s.CurrentDatabase)
+  memo.Subject = "Weekly spend"
+  Call memo.Send(False, "Finance Managers")
+End Sub</lotusscript></code></agent>
+</database>

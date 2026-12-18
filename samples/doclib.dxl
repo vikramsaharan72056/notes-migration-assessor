@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Policy Document Library' path='apps/doclib.nsf' replicaid='48256F1D0023ACE5'>
+<databaseinfo dbid='48256F1D0023ACE5' numberofdocuments='1150'><datamodified><datetime>20261128T110000,00+05</datetime></datamodified><designmodified><datetime>20210707T090000,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Admin]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='Policy Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='Policy Users' level='author' type='persongroup'/></acl>
+<form name='Document'><body><richtext><par><field type='text' kind='editable' name='Title'/></par><par><field type='keyword' kind='editable' name='Category'/></par><par><field type='richtext' kind='editable' name='Body'/></par><par><field type='names' kind='editable' name='Owner'/></par><par><field type='datetime' kind='editable' name='ReviewDate'/></par></richtext></body></form>
+<form name='Comment'><body><richtext><par><field type='richtext' kind='editable' name='Comment'/></par><par><field type='names' kind='computedwhencomposed' name='CommentBy'><code event='defaultvalue'><formula>@UserName</formula></code></field></par></richtext></body></form>
+<view name='By Category' showresponsehierarchy='true'><code event='selection'><formula>SELECT Form = "Document" | @AllDescendants</formula></code><column itemname='Category'/><column itemname='Title'/><column itemname='ReviewDate'/></view>
+<view name='Due For Review'><code event='selection'><formula>SELECT Form = "Document" &amp; ReviewDate &lt; @Adjust(@Today; 0; 1; 0; 0; 0; 0)</formula></code><column itemname='ReviewDate'/><column itemname='Title'/><column itemname='Owner'/></view>
+</database>

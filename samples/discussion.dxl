@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='IT Team Discussion' path='apps/it-discussion.nsf' replicaid='48256A0B00119DE6'>
+<databaseinfo dbid='48256A0B00119DE6' numberofdocuments='3600'><datamodified><datetime>20230522T163000,00+05</datetime></datamodified><designmodified><datetime>20190301T090000,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Moderator]</role><aclentry name='-Default-' default='true' level='author'/><aclentry name='Anonymous' level='reader'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/></acl>
+<form name='MainTopic'><body><richtext><par><field type='text' kind='editable' name='Subject'/></par><par><field type='richtext' kind='editable' name='Body'/></par><par><field type='names' kind='computedwhencomposed' name='From'><code event='defaultvalue'><formula>@UserName</formula></code></field></par></richtext></body></form>
+<form name='Response'><body><richtext><par><field type='text' kind='editable' name='Subject'/></par><par><field type='richtext' kind='editable' name='Body'/></par></richtext></body></form>
+<view name='All Documents' showresponsehierarchy='true'><code event='selection'><formula>SELECT @All</formula></code><column itemname='Subject'/><column itemname='From'/></view>
+</database>

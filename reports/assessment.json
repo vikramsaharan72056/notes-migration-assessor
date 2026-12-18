@@ -1,0 +1,2237 @@
+{
+  "asOf": "2026-12-17T00:00:00.000Z",
+  "apps": [
+    {
+      "app": {
+        "file": "coms.dxl",
+        "title": "Correspondence Management (COMS)",
+        "path": "apps/coms.nsf",
+        "replicaId": "4825871A0031C2E1",
+        "documents": 18400,
+        "dataModified": "2026-12-16T18:30:00.000Z",
+        "designModified": "2025-09-04T10:15:00.000Z",
+        "forms": [
+          {
+            "name": "Request",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Subject",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Body",
+                "type": "richtext",
+                "kind": "editable"
+              },
+              {
+                "name": "Category",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "Status",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "DueDate",
+                "type": "datetime",
+                "kind": "editable"
+              },
+              {
+                "name": "Requester",
+                "type": "names",
+                "kind": "computedwhencomposed"
+              },
+              {
+                "name": "Assignee",
+                "type": "names",
+                "kind": "editable"
+              },
+              {
+                "name": "Department",
+                "type": "text",
+                "kind": "computed"
+              },
+              {
+                "name": "DocReaders",
+                "type": "readers",
+                "kind": "computed"
+              },
+              {
+                "name": "DocAuthors",
+                "type": "authors",
+                "kind": "computed"
+              }
+            ]
+          },
+          {
+            "name": "Response",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Comment",
+                "type": "richtext",
+                "kind": "editable"
+              },
+              {
+                "name": "CommentBy",
+                "type": "names",
+                "kind": "computedwhencomposed"
+              }
+            ]
+          },
+          {
+            "name": "AuditInfo",
+            "kind": "subform",
+            "fields": [
+              {
+                "name": "LastEditor",
+                "type": "names",
+                "kind": "computed"
+              },
+              {
+                "name": "LastEdited",
+                "type": "datetime",
+                "kind": "computed"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "By Status",
+            "folder": false,
+            "selection": "SELECT Form = \"Request\"",
+            "columns": 4,
+            "responseHierarchy": false
+          },
+          {
+            "name": "Overdue",
+            "folder": false,
+            "selection": "SELECT Form = \"Request\" & Status != \"Closed\" & DueDate < @Today",
+            "columns": 3,
+            "responseHierarchy": false
+          },
+          {
+            "name": "By Category",
+            "folder": false,
+            "selection": "SELECT Form = \"Request\" | @IsResponseDoc",
+            "columns": 2,
+            "responseHierarchy": true
+          },
+          {
+            "name": "My Favourites",
+            "folder": true,
+            "selection": "SELECT @False",
+            "columns": 1,
+            "responseHierarchy": false
+          }
+        ],
+        "agents": [
+          {
+            "name": "Escalate Overdue",
+            "trigger": "scheduled",
+            "schedule": "daily on CN=Hub01/O=Acme",
+            "language": "lotusscript",
+            "lines": 21
+          },
+          {
+            "name": "Archive Closed",
+            "trigger": "scheduled",
+            "schedule": "weekly on CN=Hub01/O=Acme",
+            "language": "lotusscript",
+            "lines": 14
+          },
+          {
+            "name": "Assign To Me",
+            "trigger": "actionsmenu",
+            "language": "lotusscript",
+            "lines": 7
+          },
+          {
+            "name": "Process Incoming Mail",
+            "trigger": "newmail",
+            "language": "formula",
+            "lines": 1
+          }
+        ],
+        "libraries": [
+          {
+            "name": "CommonLib",
+            "language": "lotusscript",
+            "lines": 18
+          }
+        ],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "noaccess",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "noaccess",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            },
+            {
+              "name": "COMS Admins",
+              "level": "manager",
+              "type": "persongroup",
+              "roles": [
+                "[Admin]"
+              ]
+            },
+            {
+              "name": "COMS Registry",
+              "level": "editor",
+              "type": "persongroup",
+              "roles": [
+                "[Registry]"
+              ]
+            },
+            {
+              "name": "COMS Approvers",
+              "level": "author",
+              "type": "persongroup",
+              "roles": [
+                "[Approver]"
+              ]
+            },
+            {
+              "name": "All Staff",
+              "level": "author",
+              "type": "persongroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Admin]",
+            "[Approver]",
+            "[Registry]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 210,
+        "businessOwner": "Registry",
+        "criticality": "high"
+      },
+      "findings": [
+        {
+          "rule": "CROSS_DB",
+          "title": "Cross-database access from LotusScript",
+          "severity": "high",
+          "element": "Archive Closed",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Dim arch As New NotesDatabase(\"CN=Hub01/O=Acme\", \"apps/coms-archive.nsf\")",
+          "azure": "Call the owning app's API, or read a shared reference table in Azure SQL / PostgreSQL",
+          "hours": 8,
+          "target": "apps/coms-archive.nsf",
+          "occurrences": 1,
+          "lines": [
+            3
+          ]
+        },
+        {
+          "rule": "CROSS_DB",
+          "title": "Cross-database access from LotusScript",
+          "severity": "high",
+          "element": "CommonLib",
+          "elementKind": "scriptlibrary",
+          "event": "library",
+          "evidence": "Set nab = s.GetDatabase(\"\", \"names.nsf\")",
+          "azure": "Call the owning app's API, or read a shared reference table in Azure SQL / PostgreSQL",
+          "hours": 8,
+          "target": "names.nsf",
+          "occurrences": 1,
+          "lines": [
+            4
+          ]
+        },
+        {
+          "rule": "CROSS_DB",
+          "title": "Cross-database @DbLookup / @DbColumn",
+          "severity": "high",
+          "element": "Request",
+          "elementKind": "form",
+          "event": "field Department defaultvalue",
+          "evidence": "@DbLookup(\"\":\"NoCache\"; \"\":\"apps/hr-directory.nsf\"; \"(ByName)\"; @UserName; \"Department\")",
+          "azure": "Call the owning app's API, or read a shared reference table in Azure SQL / PostgreSQL",
+          "hours": 8,
+          "target": "apps/hr-directory.nsf",
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        },
+        {
+          "rule": "MAIL_IN",
+          "title": "Mail-triggered agent (mail-in database)",
+          "severity": "high",
+          "element": "Process Incoming Mail",
+          "elementKind": "agent",
+          "evidence": "trigger: newmail",
+          "azure": "Logic Apps or a Microsoft Graph change notification on a shared mailbox",
+          "hours": 12,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "READERS_AUTHORS",
+          "title": "Readers / Authors fields (document-level security)",
+          "severity": "high",
+          "element": "Request",
+          "elementKind": "form",
+          "evidence": "DocReaders (readers), DocAuthors (authors)",
+          "azure": "Row-level access in the API and database (e.g. can_read / can_edit checks, Entra ID groups)",
+          "hours": 10,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "UI_BOUND",
+          "title": "UI-bound LotusScript (Notes client classes and dialogs)",
+          "severity": "high",
+          "element": "Assign To Me",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Dim ws As New NotesUIWorkspace",
+          "azure": "Rebuild the interaction in the React front end; move the business rule behind the API",
+          "hours": 10,
+          "occurrences": 2,
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "rule": "UI_BOUND",
+          "title": "UI-bound LotusScript (Notes client classes and dialogs)",
+          "severity": "high",
+          "element": "Request",
+          "elementKind": "form",
+          "event": "querysave",
+          "evidence": "Sub Querysave(Source As NotesUIDocument, Continue As Variant)",
+          "azure": "Rebuild the interaction in the React front end; move the business rule behind the API",
+          "hours": 10,
+          "occurrences": 2,
+          "lines": [
+            1,
+            3
+          ]
+        },
+        {
+          "rule": "DYNAMIC_CODE",
+          "title": "Dynamic code (Evaluate / Execute)",
+          "severity": "medium",
+          "element": "CommonLib",
+          "elementKind": "scriptlibrary",
+          "event": "library",
+          "evidence": "r = Evaluate({@BusinessDays(} & Cstr(d1) & {; } & Cstr(d2) & {)})",
+          "azure": "Port the embedded formula or script to TypeScript",
+          "hours": 3,
+          "occurrences": 1,
+          "lines": [
+            14
+          ]
+        },
+        {
+          "rule": "MAIL_SEND",
+          "title": "Agent or event sends mail",
+          "severity": "medium",
+          "element": "Escalate Overdue",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Call memo.Send(False)",
+          "azure": "Azure Communication Services Email or Microsoft Graph sendMail from an Azure Function (outbox table)",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": [
+            16
+          ]
+        },
+        {
+          "rule": "RESPONSE_DOCS",
+          "title": "Response document hierarchy",
+          "severity": "medium",
+          "element": "Archive Closed",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Set kids = doc.Responses",
+          "azure": "Model as a parent_id foreign key; preserve $REF during migration",
+          "hours": 3,
+          "occurrences": 1,
+          "lines": [
+            12
+          ]
+        },
+        {
+          "rule": "RESPONSE_DOCS",
+          "title": "Response document hierarchy",
+          "severity": "medium",
+          "element": "By Category",
+          "elementKind": "view",
+          "event": "selection",
+          "evidence": "SELECT Form = \"Request\" | @IsResponseDoc",
+          "azure": "Model as a parent_id foreign key; preserve $REF during migration",
+          "hours": 3,
+          "occurrences": 2,
+          "lines": [
+            1
+          ]
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "Request",
+          "elementKind": "form",
+          "evidence": "Body",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "Response",
+          "elementKind": "form",
+          "evidence": "Comment",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "DOCLINKS",
+          "title": "Doclinks / Notes URLs",
+          "severity": "low",
+          "element": "CommonLib",
+          "elementKind": "scriptlibrary",
+          "event": "library",
+          "evidence": "Call rt.AppendDocLink(doc, \"Open request\")",
+          "azure": "Rewrite to application URLs keyed by the original UNID",
+          "hours": 1,
+          "occurrences": 1,
+          "lines": [
+            19
+          ]
+        },
+        {
+          "rule": "HARDCODED_SERVER",
+          "title": "Hard-coded Domino server or hierarchical name",
+          "severity": "low",
+          "element": "Archive Closed",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Dim arch As New NotesDatabase(\"CN=Hub01/O=Acme\", \"apps/coms-archive.nsf\")",
+          "azure": "Move to configuration (App Settings / Key Vault references)",
+          "hours": 1,
+          "occurrences": 1,
+          "lines": [
+            3
+          ]
+        },
+        {
+          "rule": "HARDCODED_SERVER",
+          "title": "Hard-coded Domino server or hierarchical name",
+          "severity": "low",
+          "element": "Escalate Overdue",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Call memo.AppendItemValue(\"Principal\", \"CN=COMS Robot/O=Acme\")",
+          "azure": "Move to configuration (App Settings / Key Vault references)",
+          "hours": 1,
+          "occurrences": 1,
+          "lines": [
+            15
+          ]
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "18,400 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "Request",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "10 fields"
+        },
+        {
+          "kind": "form",
+          "name": "Response",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "2 fields"
+        },
+        {
+          "kind": "subform",
+          "name": "AuditInfo",
+          "azure": "Shared React component",
+          "note": "2 fields"
+        },
+        {
+          "kind": "view",
+          "name": "By Status",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Request\""
+        },
+        {
+          "kind": "view",
+          "name": "Overdue",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Request\" & Status != \"Closed\" & DueDate < @Today"
+        },
+        {
+          "kind": "view",
+          "name": "By Category",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Request\" | @IsResponseDoc"
+        },
+        {
+          "kind": "folder",
+          "name": "My Favourites",
+          "azure": "User-owned tags / saved filters",
+          "note": "SELECT @False"
+        },
+        {
+          "kind": "agent",
+          "name": "Escalate Overdue",
+          "azure": "Azure Functions timer trigger",
+          "note": "scheduled (daily on CN=Hub01/O=Acme), lotusscript, 21 lines"
+        },
+        {
+          "kind": "agent",
+          "name": "Archive Closed",
+          "azure": "Azure Functions timer trigger",
+          "note": "scheduled (weekly on CN=Hub01/O=Acme), lotusscript, 14 lines"
+        },
+        {
+          "kind": "agent",
+          "name": "Assign To Me",
+          "azure": "API endpoint behind a button (manual / menu agent)",
+          "note": "actionsmenu, lotusscript, 7 lines"
+        },
+        {
+          "kind": "agent",
+          "name": "Process Incoming Mail",
+          "azure": "Logic Apps / Graph change notification",
+          "note": "newmail, formula, 1 lines"
+        },
+        {
+          "kind": "scriptlibrary",
+          "name": "CommonLib",
+          "azure": "Shared TypeScript module",
+          "note": "18 lines"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 4 entries, 3 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Admin] [Approver] [Registry]"
+        }
+      ],
+      "dependencies": [
+        "coms-archive.nsf",
+        "names.nsf",
+        "hr-directory.nsf"
+      ],
+      "complexity": {
+        "score": 67.5,
+        "level": "high"
+      },
+      "decision": "rebuild",
+      "reasons": [
+        "high design complexity",
+        "7 high-severity risks",
+        "redesign as a custom React + API application rather than a like-for-like port"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Data migration: ETL, validation, reconciliation",
+            "hours": 15.4
+          },
+          {
+            "item": "Form \"Request\" (10 fields)",
+            "hours": 13.5
+          },
+          {
+            "item": "Form \"Response\" (2 fields)",
+            "hours": 7.5
+          },
+          {
+            "item": "Subform \"AuditInfo\" (2 fields)",
+            "hours": 7.5
+          },
+          {
+            "item": "3 views as queries and grids",
+            "hours": 9
+          },
+          {
+            "item": "1 folders as tags",
+            "hours": 1
+          },
+          {
+            "item": "Agent \"Escalate Overdue\"",
+            "hours": 7.6
+          },
+          {
+            "item": "Agent \"Archive Closed\"",
+            "hours": 7.1
+          },
+          {
+            "item": "Agent \"Assign To Me\"",
+            "hours": 6.5
+          },
+          {
+            "item": "Agent \"Process Incoming Mail\"",
+            "hours": 6.1
+          },
+          {
+            "item": "Script library \"CommonLib\"",
+            "hours": 0.9
+          },
+          {
+            "item": "Security: Entra ID groups, app roles, ACL mapping",
+            "hours": 10
+          },
+          {
+            "item": "Risk remediation (16 findings)",
+            "hours": 95.8
+          },
+          {
+            "item": "Testing and user acceptance (20%)",
+            "hours": 37.6
+          },
+          {
+            "item": "Contingency (15%)",
+            "hours": 33.8
+          }
+        ],
+        "totalHours": 259.3,
+        "personDays": 32.4
+      },
+      "wave": 2
+    },
+    {
+      "app": {
+        "file": "discussion.dxl",
+        "title": "IT Team Discussion",
+        "path": "apps/it-discussion.nsf",
+        "replicaId": "48256A0B00119DE6",
+        "documents": 3600,
+        "dataModified": "2023-05-22T16:30:00.000Z",
+        "designModified": "2019-03-01T09:00:00.000Z",
+        "forms": [
+          {
+            "name": "MainTopic",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Subject",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Body",
+                "type": "richtext",
+                "kind": "editable"
+              },
+              {
+                "name": "From",
+                "type": "names",
+                "kind": "computedwhencomposed"
+              }
+            ]
+          },
+          {
+            "name": "Response",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Subject",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Body",
+                "type": "richtext",
+                "kind": "editable"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "All Documents",
+            "folder": false,
+            "selection": "SELECT @All",
+            "columns": 2,
+            "responseHierarchy": true
+          }
+        ],
+        "agents": [],
+        "libraries": [],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "author",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "reader",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Moderator]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 0,
+        "businessOwner": "IT",
+        "criticality": "low"
+      },
+      "findings": [
+        {
+          "rule": "OPEN_ACL",
+          "title": "Default or Anonymous ACL access above No Access",
+          "severity": "medium",
+          "element": "ACL",
+          "elementKind": "acl",
+          "evidence": "-Default-: author, Anonymous: reader",
+          "azure": "Deny by default; grant through Entra ID groups and app roles",
+          "hours": 2,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "RESPONSE_DOCS",
+          "title": "Response document hierarchy",
+          "severity": "medium",
+          "element": "All Documents",
+          "elementKind": "view",
+          "evidence": "view shows response hierarchy",
+          "azure": "Model as a parent_id foreign key; preserve $REF during migration",
+          "hours": 3,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "MainTopic",
+          "elementKind": "form",
+          "evidence": "Body",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "Response",
+          "elementKind": "form",
+          "evidence": "Body",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "3,600 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "MainTopic",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "3 fields"
+        },
+        {
+          "kind": "form",
+          "name": "Response",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "2 fields"
+        },
+        {
+          "kind": "view",
+          "name": "All Documents",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT @All"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 0 entries, 1 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Moderator]"
+        }
+      ],
+      "dependencies": [],
+      "complexity": {
+        "score": 14,
+        "level": "low"
+      },
+      "decision": "retire",
+      "reasons": [
+        "no active users in the last 90 days",
+        "no data change for 1304 days",
+        "archive the data read-only (Blob Storage + JSON/PDF export) and decommission"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Read-only archive: export documents and attachments to Blob Storage",
+            "hours": 8.4
+          },
+          {
+            "item": "Owner sign-off and decommission",
+            "hours": 2
+          }
+        ],
+        "totalHours": 10.4,
+        "personDays": 1.3
+      }
+    },
+    {
+      "app": {
+        "file": "doclib.dxl",
+        "title": "Policy Document Library",
+        "path": "apps/doclib.nsf",
+        "replicaId": "48256F1D0023ACE5",
+        "documents": 1150,
+        "dataModified": "2026-11-28T11:00:00.000Z",
+        "designModified": "2021-07-07T09:00:00.000Z",
+        "forms": [
+          {
+            "name": "Document",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Title",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Category",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "Body",
+                "type": "richtext",
+                "kind": "editable"
+              },
+              {
+                "name": "Owner",
+                "type": "names",
+                "kind": "editable"
+              },
+              {
+                "name": "ReviewDate",
+                "type": "datetime",
+                "kind": "editable"
+              }
+            ]
+          },
+          {
+            "name": "Comment",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Comment",
+                "type": "richtext",
+                "kind": "editable"
+              },
+              {
+                "name": "CommentBy",
+                "type": "names",
+                "kind": "computedwhencomposed"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "By Category",
+            "folder": false,
+            "selection": "SELECT Form = \"Document\" | @AllDescendants",
+            "columns": 3,
+            "responseHierarchy": true
+          },
+          {
+            "name": "Due For Review",
+            "folder": false,
+            "selection": "SELECT Form = \"Document\" & ReviewDate < @Adjust(@Today; 0; 1; 0; 0; 0; 0)",
+            "columns": 3,
+            "responseHierarchy": false
+          }
+        ],
+        "agents": [],
+        "libraries": [],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "noaccess",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "noaccess",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            },
+            {
+              "name": "Policy Admins",
+              "level": "manager",
+              "type": "persongroup",
+              "roles": [
+                "[Admin]"
+              ]
+            },
+            {
+              "name": "Policy Users",
+              "level": "author",
+              "type": "persongroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Admin]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 300,
+        "businessOwner": "Compliance",
+        "criticality": "medium"
+      },
+      "findings": [
+        {
+          "rule": "RESPONSE_DOCS",
+          "title": "Response document hierarchy",
+          "severity": "medium",
+          "element": "By Category",
+          "elementKind": "view",
+          "event": "selection",
+          "evidence": "SELECT Form = \"Document\" | @AllDescendants",
+          "azure": "Model as a parent_id foreign key; preserve $REF during migration",
+          "hours": 3,
+          "occurrences": 2,
+          "lines": [
+            1
+          ]
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "Comment",
+          "elementKind": "form",
+          "evidence": "Comment",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "Document",
+          "elementKind": "form",
+          "evidence": "Body",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "1,150 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "Document",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "5 fields"
+        },
+        {
+          "kind": "form",
+          "name": "Comment",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "2 fields"
+        },
+        {
+          "kind": "view",
+          "name": "By Category",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Document\" | @AllDescendants"
+        },
+        {
+          "kind": "view",
+          "name": "Due For Review",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Document\" & ReviewDate < @Adjust(@Today; 0; 1; 0; 0; 0; 0)"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 2 entries, 1 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Admin]"
+        }
+      ],
+      "dependencies": [],
+      "complexity": {
+        "score": 13.4,
+        "level": "low"
+      },
+      "decision": "migrate",
+      "reasons": [
+        "low complexity, 0 critical and 0 high risks",
+        "move data and forms onto the standard Azure template (React + API + SQL) with little custom code"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Data migration: ETL, validation, reconciliation",
+            "hours": 8.5
+          },
+          {
+            "item": "Form \"Document\" (5 fields)",
+            "hours": 6.5
+          },
+          {
+            "item": "Form \"Comment\" (2 fields)",
+            "hours": 5
+          },
+          {
+            "item": "2 views as queries and grids",
+            "hours": 4
+          },
+          {
+            "item": "Security: Entra ID groups, app roles, ACL mapping",
+            "hours": 6
+          },
+          {
+            "item": "Risk remediation (3 findings)",
+            "hours": 11.8
+          },
+          {
+            "item": "Testing and user acceptance (20%)",
+            "hours": 8.4
+          },
+          {
+            "item": "Contingency (15%)",
+            "hours": 7.5
+          }
+        ],
+        "totalHours": 57.7,
+        "personDays": 7.2
+      },
+      "wave": 1
+    },
+    {
+      "app": {
+        "file": "hr-directory.dxl",
+        "title": "Employee Directory",
+        "path": "apps/hr-directory.nsf",
+        "replicaId": "4825700A0012BCD4",
+        "documents": 2900,
+        "dataModified": "2026-12-17T02:00:00.000Z",
+        "designModified": "2023-01-15T10:00:00.000Z",
+        "forms": [
+          {
+            "name": "Person",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "FullName",
+                "type": "names",
+                "kind": "editable"
+              },
+              {
+                "name": "Department",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "Phone",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Email",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Manager",
+                "type": "names",
+                "kind": "editable"
+              },
+              {
+                "name": "Photo",
+                "type": "richtextlite",
+                "kind": "editable"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "(ByName)",
+            "folder": false,
+            "selection": "SELECT Form = \"Person\"",
+            "columns": 3,
+            "responseHierarchy": false
+          },
+          {
+            "name": "By Department",
+            "folder": false,
+            "selection": "SELECT Form = \"Person\"",
+            "columns": 3,
+            "responseHierarchy": false
+          }
+        ],
+        "agents": [
+          {
+            "name": "Nightly Directory Sync",
+            "trigger": "scheduled",
+            "schedule": "daily on CN=Hub01/O=Acme",
+            "language": "lotusscript",
+            "lines": 7
+          }
+        ],
+        "libraries": [],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "noaccess",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "noaccess",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            },
+            {
+              "name": "HR Admins",
+              "level": "manager",
+              "type": "persongroup",
+              "roles": [
+                "[Admin]"
+              ]
+            },
+            {
+              "name": "HR Users",
+              "level": "author",
+              "type": "persongroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Admin]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 900,
+        "businessOwner": "HR",
+        "criticality": "medium"
+      },
+      "findings": [
+        {
+          "rule": "CROSS_DB",
+          "title": "Cross-database access from LotusScript",
+          "severity": "high",
+          "element": "Nightly Directory Sync",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Set nab = s.GetDatabase(\"CN=Hub01/O=Acme\", \"names.nsf\")",
+          "azure": "Call the owning app's API, or read a shared reference table in Azure SQL / PostgreSQL",
+          "hours": 8,
+          "target": "names.nsf",
+          "occurrences": 1,
+          "lines": [
+            4
+          ]
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "Person",
+          "elementKind": "form",
+          "evidence": "Photo",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "HARDCODED_SERVER",
+          "title": "Hard-coded Domino server or hierarchical name",
+          "severity": "low",
+          "element": "Nightly Directory Sync",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Set nab = s.GetDatabase(\"CN=Hub01/O=Acme\", \"names.nsf\")",
+          "azure": "Move to configuration (App Settings / Key Vault references)",
+          "hours": 1,
+          "occurrences": 1,
+          "lines": [
+            4
+          ]
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "2,900 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "Person",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "6 fields"
+        },
+        {
+          "kind": "view",
+          "name": "(ByName)",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Person\""
+        },
+        {
+          "kind": "view",
+          "name": "By Department",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Person\""
+        },
+        {
+          "kind": "agent",
+          "name": "Nightly Directory Sync",
+          "azure": "Azure Functions timer trigger",
+          "note": "scheduled (daily on CN=Hub01/O=Acme), lotusscript, 7 lines"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 2 entries, 1 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Admin]"
+        }
+      ],
+      "dependencies": [
+        "names.nsf"
+      ],
+      "complexity": {
+        "score": 14.8,
+        "level": "low"
+      },
+      "decision": "migrate",
+      "reasons": [
+        "low complexity, 0 critical and 1 high risks",
+        "move data and forms onto the standard Azure template (React + API + SQL) with little custom code"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Data migration: ETL, validation, reconciliation",
+            "hours": 9.2
+          },
+          {
+            "item": "Form \"Person\" (6 fields)",
+            "hours": 7
+          },
+          {
+            "item": "2 views as queries and grids",
+            "hours": 4
+          },
+          {
+            "item": "Agent \"Nightly Directory Sync\"",
+            "hours": 4.4
+          },
+          {
+            "item": "Security: Entra ID groups, app roles, ACL mapping",
+            "hours": 6
+          },
+          {
+            "item": "Risk remediation (3 findings)",
+            "hours": 13
+          },
+          {
+            "item": "Testing and user acceptance (20%)",
+            "hours": 8.7
+          },
+          {
+            "item": "Contingency (15%)",
+            "hours": 7.8
+          }
+        ],
+        "totalHours": 60.1,
+        "personDays": 7.5
+      },
+      "wave": 1
+    },
+    {
+      "app": {
+        "file": "hr-leave.dxl",
+        "title": "HR Leave Requests",
+        "path": "apps/hr-leave.nsf",
+        "replicaId": "48258A2B0040D3F2",
+        "documents": 9800,
+        "dataModified": "2026-12-17T09:10:00.000Z",
+        "designModified": "2024-06-12T12:00:00.000Z",
+        "forms": [
+          {
+            "name": "LeaveRequest",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Employee",
+                "type": "names",
+                "kind": "computedwhencomposed"
+              },
+              {
+                "name": "Manager",
+                "type": "names",
+                "kind": "computedwhencomposed"
+              },
+              {
+                "name": "LeaveType",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "FromDate",
+                "type": "datetime",
+                "kind": "editable"
+              },
+              {
+                "name": "ToDate",
+                "type": "datetime",
+                "kind": "editable"
+              },
+              {
+                "name": "Days",
+                "type": "number",
+                "kind": "computed"
+              },
+              {
+                "name": "Reason",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Status",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "Approvers",
+                "type": "authors",
+                "kind": "computed"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "Pending Approval",
+            "folder": false,
+            "selection": "SELECT Form = \"LeaveRequest\" & Status = \"Submitted\"",
+            "columns": 3,
+            "responseHierarchy": false
+          },
+          {
+            "name": "By Employee",
+            "folder": false,
+            "selection": "SELECT Form = \"LeaveRequest\"",
+            "columns": 3,
+            "responseHierarchy": false
+          }
+        ],
+        "agents": [
+          {
+            "name": "Notify Manager",
+            "trigger": "docupdate",
+            "language": "lotusscript",
+            "lines": 8
+          },
+          {
+            "name": "Yearly Balance Reset",
+            "trigger": "scheduled",
+            "schedule": "yearly on CN=Hub01/O=Acme",
+            "language": "formula",
+            "lines": 1
+          }
+        ],
+        "libraries": [],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "noaccess",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "noaccess",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            },
+            {
+              "name": "HR Admins",
+              "level": "manager",
+              "type": "persongroup",
+              "roles": [
+                "[Admin]"
+              ]
+            },
+            {
+              "name": "HR Users",
+              "level": "author",
+              "type": "persongroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Admin]",
+            "[HRManager]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 640,
+        "businessOwner": "HR",
+        "criticality": "high"
+      },
+      "findings": [
+        {
+          "rule": "CROSS_DB",
+          "title": "Cross-database @DbLookup / @DbColumn",
+          "severity": "high",
+          "element": "LeaveRequest",
+          "elementKind": "form",
+          "event": "field Manager defaultvalue",
+          "evidence": "@DbLookup(\"\":\"NoCache\"; \"\":\"apps/hr-directory.nsf\"; \"(ByName)\"; @UserName; \"Manager\")",
+          "azure": "Call the owning app's API, or read a shared reference table in Azure SQL / PostgreSQL",
+          "hours": 8,
+          "target": "apps/hr-directory.nsf",
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        },
+        {
+          "rule": "READERS_AUTHORS",
+          "title": "Readers / Authors fields (document-level security)",
+          "severity": "high",
+          "element": "LeaveRequest",
+          "elementKind": "form",
+          "evidence": "Approvers (authors)",
+          "azure": "Row-level access in the API and database (e.g. can_read / can_edit checks, Entra ID groups)",
+          "hours": 10,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "UI_BOUND",
+          "title": "UI-bound LotusScript (Notes client classes and dialogs)",
+          "severity": "high",
+          "element": "LeaveRequest",
+          "elementKind": "form",
+          "event": "queryopen",
+          "evidence": "Sub Queryopen(Source As NotesUIDocument, Mode As Integer, Isnewdoc As Variant, Continue As Variant)",
+          "azure": "Rebuild the interaction in the React front end; move the business rule behind the API",
+          "hours": 10,
+          "occurrences": 3,
+          "lines": [
+            1,
+            3
+          ]
+        },
+        {
+          "rule": "MAIL_SEND",
+          "title": "Agent or event sends mail",
+          "severity": "medium",
+          "element": "Notify Manager",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Call doc.Send(False, doc.Manager)",
+          "azure": "Azure Communication Services Email or Microsoft Graph sendMail from an Azure Function (outbox table)",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": [
+            6
+          ]
+        },
+        {
+          "rule": "MAIL_SEND",
+          "title": "Agent or event sends mail",
+          "severity": "medium",
+          "element": "Yearly Balance Reset",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "SELECT Form = \"Balance\"; FIELD Used := 0; @MailSend(\"HR Team\"; \"\"; \"\"; \"Balances reset\"; \"\"; \"\")",
+          "azure": "Azure Communication Services Email or Microsoft Graph sendMail from an Azure Function (outbox table)",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "9,800 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "LeaveRequest",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "9 fields"
+        },
+        {
+          "kind": "view",
+          "name": "Pending Approval",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"LeaveRequest\" & Status = \"Submitted\""
+        },
+        {
+          "kind": "view",
+          "name": "By Employee",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"LeaveRequest\""
+        },
+        {
+          "kind": "agent",
+          "name": "Notify Manager",
+          "azure": "Azure Functions queue trigger fed by an outbox table",
+          "note": "docupdate, lotusscript, 8 lines"
+        },
+        {
+          "kind": "agent",
+          "name": "Yearly Balance Reset",
+          "azure": "Azure Functions timer trigger",
+          "note": "scheduled (yearly on CN=Hub01/O=Acme), formula, 1 lines"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 2 entries, 2 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Admin] [HRManager]"
+        }
+      ],
+      "dependencies": [
+        "hr-directory.nsf"
+      ],
+      "complexity": {
+        "score": 28,
+        "level": "medium"
+      },
+      "decision": "rebuild",
+      "reasons": [
+        "3 high-severity risks",
+        "redesign as a custom React + API application rather than a like-for-like port"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Data migration: ETL, validation, reconciliation",
+            "hours": 11.9
+          },
+          {
+            "item": "Form \"LeaveRequest\" (9 fields)",
+            "hours": 12.8
+          },
+          {
+            "item": "2 views as queries and grids",
+            "hours": 6
+          },
+          {
+            "item": "Agent \"Notify Manager\"",
+            "hours": 6.6
+          },
+          {
+            "item": "Agent \"Yearly Balance Reset\"",
+            "hours": 6.1
+          },
+          {
+            "item": "Security: Entra ID groups, app roles, ACL mapping",
+            "hours": 8
+          },
+          {
+            "item": "Risk remediation (5 findings)",
+            "hours": 41
+          },
+          {
+            "item": "Testing and user acceptance (20%)",
+            "hours": 18.5
+          },
+          {
+            "item": "Contingency (15%)",
+            "hours": 16.6
+          }
+        ],
+        "totalHours": 127.5,
+        "personDays": 15.9
+      },
+      "wave": 2
+    },
+    {
+      "app": {
+        "file": "project-tracker.dxl",
+        "title": "Project Tracker 2019",
+        "path": "apps/projtrack2019.nsf",
+        "replicaId": "48256C3E0044EFA7",
+        "documents": 760,
+        "dataModified": "2021-02-18T12:00:00.000Z",
+        "designModified": "2019-01-10T10:00:00.000Z",
+        "forms": [
+          {
+            "name": "Project",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Name",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "PM",
+                "type": "names",
+                "kind": "editable"
+              },
+              {
+                "name": "Start",
+                "type": "datetime",
+                "kind": "editable"
+              },
+              {
+                "name": "End",
+                "type": "datetime",
+                "kind": "editable"
+              },
+              {
+                "name": "Status",
+                "type": "keyword",
+                "kind": "editable"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "By PM",
+            "folder": false,
+            "selection": "SELECT Form = \"Project\"",
+            "columns": 3,
+            "responseHierarchy": false
+          }
+        ],
+        "agents": [
+          {
+            "name": "Weekly Status Mail",
+            "trigger": "scheduled",
+            "schedule": "weekly on CN=Hub01/O=Acme",
+            "language": "formula",
+            "lines": 1
+          }
+        ],
+        "libraries": [],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "noaccess",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "noaccess",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            },
+            {
+              "name": "PMO Admins",
+              "level": "manager",
+              "type": "persongroup",
+              "roles": [
+                "[Admin]"
+              ]
+            },
+            {
+              "name": "PMO Users",
+              "level": "author",
+              "type": "persongroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Admin]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 3,
+        "businessOwner": "PMO",
+        "criticality": "low"
+      },
+      "findings": [
+        {
+          "rule": "MAIL_SEND",
+          "title": "Agent or event sends mail",
+          "severity": "medium",
+          "element": "Weekly Status Mail",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "SELECT Form = \"Project\" & Status = \"Late\"; @MailSend(PM; \"\"; \"\"; \"Project late: \" + Name; \"\"; \"\")",
+          "azure": "Azure Communication Services Email or Microsoft Graph sendMail from an Azure Function (outbox table)",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "760 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "Project",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "5 fields"
+        },
+        {
+          "kind": "view",
+          "name": "By PM",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"Project\""
+        },
+        {
+          "kind": "agent",
+          "name": "Weekly Status Mail",
+          "azure": "Azure Functions timer trigger",
+          "note": "scheduled (weekly on CN=Hub01/O=Acme), formula, 1 lines"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 2 entries, 1 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Admin]"
+        }
+      ],
+      "dependencies": [],
+      "complexity": {
+        "score": 9,
+        "level": "low"
+      },
+      "decision": "retire",
+      "reasons": [
+        "no data change for 2127 days",
+        "archive the data read-only (Blob Storage + JSON/PDF export) and decommission"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Read-only archive: export documents and attachments to Blob Storage",
+            "hours": 8.1
+          },
+          {
+            "item": "Owner sign-off and decommission",
+            "hours": 2
+          }
+        ],
+        "totalHours": 10.1,
+        "personDays": 1.3
+      }
+    },
+    {
+      "app": {
+        "file": "purchase.dxl",
+        "title": "Purchase Approvals",
+        "path": "apps/purchase.nsf",
+        "replicaId": "4825812C00512AF3",
+        "documents": 4200,
+        "dataModified": "2026-12-15T14:30:00.000Z",
+        "designModified": "2022-03-18T09:45:00.000Z",
+        "forms": [
+          {
+            "name": "PurchaseOrder",
+            "kind": "form",
+            "fields": [
+              {
+                "name": "Vendor",
+                "type": "text",
+                "kind": "editable"
+              },
+              {
+                "name": "Amount",
+                "type": "number",
+                "kind": "editable"
+              },
+              {
+                "name": "CostCentre",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "Budget",
+                "type": "number",
+                "kind": "computed"
+              },
+              {
+                "name": "Quote",
+                "type": "richtext",
+                "kind": "editable"
+              },
+              {
+                "name": "Status",
+                "type": "keyword",
+                "kind": "editable"
+              },
+              {
+                "name": "ApproverList",
+                "type": "authors",
+                "kind": "computed"
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "name": "Awaiting Approval",
+            "folder": false,
+            "selection": "SELECT Form = \"PurchaseOrder\" & Status = \"Submitted\"",
+            "columns": 2,
+            "responseHierarchy": false
+          }
+        ],
+        "agents": [
+          {
+            "name": "Export To Excel",
+            "trigger": "actionsmenu",
+            "language": "lotusscript",
+            "lines": 16
+          },
+          {
+            "name": "Weekly Spend Report",
+            "trigger": "scheduled",
+            "schedule": "weekly on CN=Hub01/O=Acme",
+            "language": "lotusscript",
+            "lines": 6
+          }
+        ],
+        "libraries": [],
+        "pages": [],
+        "acl": {
+          "entries": [
+            {
+              "name": "-Default-",
+              "level": "noaccess",
+              "type": "default",
+              "roles": []
+            },
+            {
+              "name": "Anonymous",
+              "level": "noaccess",
+              "type": "unspecified",
+              "roles": []
+            },
+            {
+              "name": "LocalDomainServers",
+              "level": "manager",
+              "type": "servergroup",
+              "roles": []
+            },
+            {
+              "name": "Finance Admins",
+              "level": "manager",
+              "type": "persongroup",
+              "roles": [
+                "[Admin]"
+              ]
+            },
+            {
+              "name": "Finance Users",
+              "level": "author",
+              "type": "persongroup",
+              "roles": []
+            }
+          ],
+          "roles": [
+            "[Admin]",
+            "[Approver]"
+          ]
+        }
+      },
+      "usage": {
+        "activeUsers90d": 85,
+        "businessOwner": "Finance",
+        "criticality": "high"
+      },
+      "findings": [
+        {
+          "rule": "SHELL_EXEC",
+          "title": "Runs a local program (Shell)",
+          "severity": "critical",
+          "element": "Export To Excel",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Call Shell(\"cmd /c copy C:\\Exports\\po.csv \\\\fileserver\\finance\\\", 0)",
+          "azure": "Remove process execution; move the work to a container job (Azure Container Apps job)",
+          "hours": 16,
+          "occurrences": 1,
+          "lines": [
+            14
+          ]
+        },
+        {
+          "rule": "WIN32_API",
+          "title": "Win32 DLL call (Declare ... Lib)",
+          "severity": "critical",
+          "element": "Export To Excel",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Declare Function GetUserNameA Lib \"advapi32.dll\" (Byval buf As String, size As Long) As Long",
+          "azure": "No Azure equivalent: replace with a Node/.NET library or remove the dependency",
+          "hours": 24,
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        },
+        {
+          "rule": "COM_AUTOMATION",
+          "title": "COM / OLE automation (CreateObject, GetObject)",
+          "severity": "high",
+          "element": "Export To Excel",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Set xl = CreateObject(\"Excel.Application\")",
+          "azure": "Server-side library in an Azure Function (e.g. ExcelJS instead of Excel.Application)",
+          "hours": 12,
+          "occurrences": 1,
+          "lines": [
+            5
+          ]
+        },
+        {
+          "rule": "CROSS_DB",
+          "title": "Cross-database @DbLookup / @DbColumn",
+          "severity": "high",
+          "element": "PurchaseOrder",
+          "elementKind": "form",
+          "event": "field Budget defaultvalue",
+          "evidence": "@DbLookup(\"\":\"NoCache\"; \"CN=Fin01/O=Acme\":\"finance/budgets.nsf\"; \"(ByCentre)\"; CostCentre; 3)",
+          "azure": "Call the owning app's API, or read a shared reference table in Azure SQL / PostgreSQL",
+          "hours": 8,
+          "target": "finance/budgets.nsf",
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        },
+        {
+          "rule": "READERS_AUTHORS",
+          "title": "Readers / Authors fields (document-level security)",
+          "severity": "high",
+          "element": "PurchaseOrder",
+          "elementKind": "form",
+          "evidence": "ApproverList (authors)",
+          "azure": "Row-level access in the API and database (e.g. can_read / can_edit checks, Entra ID groups)",
+          "hours": 10,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "FILE_IO",
+          "title": "Server or client file system access",
+          "severity": "medium",
+          "element": "Export To Excel",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Open \"C:\\Exports\\po.csv\" For Output As #1",
+          "azure": "Azure Blob Storage instead of local paths",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": [
+            11
+          ]
+        },
+        {
+          "rule": "MAIL_SEND",
+          "title": "Agent or event sends mail",
+          "severity": "medium",
+          "element": "Weekly Spend Report",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "Call memo.Send(False, \"Finance Managers\")",
+          "azure": "Azure Communication Services Email or Microsoft Graph sendMail from an Azure Function (outbox table)",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": [
+            5
+          ]
+        },
+        {
+          "rule": "NOTES_INI",
+          "title": "notes.ini / environment settings",
+          "severity": "medium",
+          "element": "Export To Excel",
+          "elementKind": "agent",
+          "event": "action",
+          "evidence": "tmp = Environ(\"TEMP\")",
+          "azure": "Azure App Configuration / App Settings",
+          "hours": 2,
+          "occurrences": 2,
+          "lines": [
+            10,
+            16
+          ]
+        },
+        {
+          "rule": "RICH_TEXT",
+          "title": "Rich text and attachments",
+          "severity": "medium",
+          "element": "PurchaseOrder",
+          "elementKind": "form",
+          "evidence": "Quote",
+          "azure": "Attachments to Azure Blob Storage; rich text converted to sanitised HTML",
+          "hours": 4,
+          "occurrences": 1,
+          "lines": []
+        },
+        {
+          "rule": "HARDCODED_SERVER",
+          "title": "Hard-coded Domino server or hierarchical name",
+          "severity": "low",
+          "element": "PurchaseOrder",
+          "elementKind": "form",
+          "event": "field Budget defaultvalue",
+          "evidence": "@DbLookup(\"\":\"NoCache\"; \"CN=Fin01/O=Acme\":\"finance/budgets.nsf\"; \"(ByCentre)\"; CostCentre; 3)",
+          "azure": "Move to configuration (App Settings / Key Vault references)",
+          "hours": 1,
+          "occurrences": 1,
+          "lines": [
+            1
+          ]
+        }
+      ],
+      "mapping": [
+        {
+          "kind": "data",
+          "name": "4,200 documents",
+          "azure": "Azure SQL Database / Azure Database for PostgreSQL (one table per main form, keyed by UNID)",
+          "note": "Idempotent ETL from DXL with reconciliation counts"
+        },
+        {
+          "kind": "form",
+          "name": "PurchaseOrder",
+          "azure": "React form + REST endpoint (App Service) + table",
+          "note": "7 fields"
+        },
+        {
+          "kind": "view",
+          "name": "Awaiting Approval",
+          "azure": "SQL view or indexed query + React data grid",
+          "note": "SELECT Form = \"PurchaseOrder\" & Status = \"Submitted\""
+        },
+        {
+          "kind": "agent",
+          "name": "Export To Excel",
+          "azure": "API endpoint behind a button (manual / menu agent)",
+          "note": "actionsmenu, lotusscript, 16 lines"
+        },
+        {
+          "kind": "agent",
+          "name": "Weekly Spend Report",
+          "azure": "Azure Functions timer trigger",
+          "note": "scheduled (weekly on CN=Hub01/O=Acme), lotusscript, 6 lines"
+        },
+        {
+          "kind": "security",
+          "name": "ACL: 2 entries, 2 roles",
+          "azure": "Entra ID groups + app roles; ACL level enforced in the API",
+          "note": "[Admin] [Approver]"
+        }
+      ],
+      "dependencies": [
+        "budgets.nsf"
+      ],
+      "complexity": {
+        "score": 47.3,
+        "level": "high"
+      },
+      "decision": "rebuild",
+      "reasons": [
+        "critical blockers: SHELL_EXEC, WIN32_API",
+        "high design complexity",
+        "3 high-severity risks",
+        "redesign as a custom React + API application rather than a like-for-like port"
+      ],
+      "effort": {
+        "lines": [
+          {
+            "item": "Data migration: ETL, validation, reconciliation",
+            "hours": 9.7
+          },
+          {
+            "item": "Form \"PurchaseOrder\" (7 fields)",
+            "hours": 11.3
+          },
+          {
+            "item": "1 views as queries and grids",
+            "hours": 3
+          },
+          {
+            "item": "Agent \"Export To Excel\"",
+            "hours": 7.2
+          },
+          {
+            "item": "Agent \"Weekly Spend Report\"",
+            "hours": 6.5
+          },
+          {
+            "item": "Security: Entra ID groups, app roles, ACL mapping",
+            "hours": 8
+          },
+          {
+            "item": "Risk remediation (10 findings)",
+            "hours": 85.5
+          },
+          {
+            "item": "Testing and user acceptance (20%)",
+            "hours": 26.2
+          },
+          {
+            "item": "Contingency (15%)",
+            "hours": 23.6
+          }
+        ],
+        "totalHours": 181,
+        "personDays": 22.6
+      },
+      "wave": 1
+    }
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "apps": [
+        "Policy Document Library",
+        "Employee Directory",
+        "Purchase Approvals"
+      ]
+    },
+    {
+      "wave": 2,
+      "apps": [
+        "Correspondence Management (COMS)",
+        "HR Leave Requests"
+      ]
+    }
+  ],
+  "external": [
+    "budgets.nsf",
+    "coms-archive.nsf",
+    "names.nsf"
+  ],
+  "totals": {
+    "apps": 7,
+    "retire": 2,
+    "migrate": 2,
+    "rebuild": 3,
+    "personDays": 88.2,
+    "documents": 40810
+  }
+}

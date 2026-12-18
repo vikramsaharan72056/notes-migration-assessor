@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Correspondence Management (COMS)' path='apps/coms.nsf' replicaid='4825871A0031C2E1'>
+<databaseinfo dbid='4825871A0031C2E1' numberofdocuments='18400'><datamodified><datetime>20261216T183000,00+05</datetime></datamodified><designmodified><datetime>20250904T101500,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Admin]</role><role>[Approver]</role><role>[Registry]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='COMS Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='COMS Registry' level='editor' type='persongroup'><role>[Registry]</role></aclentry><aclentry name='COMS Approvers' level='author' type='persongroup'><role>[Approver]</role></aclentry><aclentry name='All Staff' level='author' type='persongroup'/></acl>
+<form name='Request'><code event='querysave'><lotusscript>Sub Querysave(Source As NotesUIDocument, Continue As Variant)
+  If Source.FieldGetText("Subject") = "" Then
+    Messagebox "Subject is required", 16, "COMS"
+    Continue = False
+  End If
+End Sub</lotusscript></code><body><richtext><par><field type='text' kind='editable' name='Subject'/></par><par><field type='richtext' kind='editable' name='Body'/></par><par><field type='keyword' kind='editable' name='Category'/></par><par><field type='keyword' kind='editable' name='Status'><code event='defaultvalue'><formula>"Open"</formula></code></field></par><par><field type='datetime' kind='editable' name='DueDate'><code event='defaultvalue'><formula>@Adjust(@Today; 0; 0; 7; 0; 0; 0)</formula></code></field></par><par><field type='names' kind='computedwhencomposed' name='Requester'><code event='defaultvalue'><formula>@UserName</formula></code></field></par><par><field type='names' kind='editable' name='Assignee'/></par><par><field type='text' kind='computed' name='Department'><code event='defaultvalue'><formula>@DbLookup("":"NoCache"; "":"apps/hr-directory.nsf"; "(ByName)"; @UserName; "Department")</formula></code></field></par><par><field type='readers' kind='computed' name='DocReaders'><code event='defaultvalue'><formula>Requester : Assignee : "[Registry]"</formula></code></field></par><par><field type='authors' kind='computed' name='DocAuthors'><code event='defaultvalue'><formula>Requester : Assignee</formula></code></field></par></richtext></body></form>
+<form name='Response'><body><richtext><par><field type='richtext' kind='editable' name='Comment'/></par><par><field type='names' kind='computedwhencomposed' name='CommentBy'><code event='defaultvalue'><formula>@UserName</formula></code></field></par></richtext></body></form>
+<subform name='AuditInfo'><body><richtext><par><field type='names' kind='computed' name='LastEditor'><code event='defaultvalue'><formula>@UserName</formula></code></field></par><par><field type='datetime' kind='computed' name='LastEdited'><code event='defaultvalue'><formula>@Now</formula></code></field></par></richtext></body></subform>
+<view name='By Status'><code event='selection'><formula>SELECT Form = "Request"</formula></code><column itemname='Status'/><column itemname='Subject'/><column itemname='DueDate'/><column itemname='Assignee'/></view>
+<view name='Overdue'><code event='selection'><formula>SELECT Form = "Request" &amp; Status != "Closed" &amp; DueDate &lt; @Today</formula></code><column itemname='DueDate'/><column itemname='Subject'/><column itemname='Assignee'/></view>
+<view name='By Category' showresponsehierarchy='true'><code event='selection'><formula>SELECT Form = "Request" | @IsResponseDoc</formula></code><column itemname='Category'/><column itemname='Subject'/></view>
+<folder name='My Favourites'><code event='selection'><formula>SELECT @False</formula></code><column itemname='Subject'/></folder>
+<agent name='Escalate Overdue'><trigger type='scheduled'><schedule type='daily' runlocation='specific' runserver='CN=Hub01/O=Acme'/></trigger><documentset type='all'/><code event='action'><lotusscript>Sub Initialize
+  Dim s As New NotesSession
+  Dim db As NotesDatabase
+  Set db = s.CurrentDatabase
+  Dim vw As NotesView
+  Set vw = db.GetView("Overdue")
+  Dim doc As NotesDocument
+  Set doc = vw.GetFirstDocument
+  While Not doc Is Nothing
+    Dim memo As NotesDocument
+    Set memo = db.CreateDocument
+    memo.Form = "Memo"
+    memo.SendTo = doc.Assignee
+    memo.Subject = "Overdue: " &amp; doc.Subject(0)
+    Call memo.AppendItemValue("Principal", "CN=COMS Robot/O=Acme")
+    Call memo.Send(False)
+    doc.Escalated = "Yes"
+    Call doc.Save(True, False)
+    Set doc = vw.GetNextDocument(doc)
+  Wend
+End Sub</lotusscript></code></agent>
+<agent name='Archive Closed'><trigger type='scheduled'><schedule type='weekly' runlocation='specific' runserver='CN=Hub01/O=Acme'/></trigger><documentset type='all'/><code event='action'><lotusscript>Sub Initialize
+  Dim s As New NotesSession
+  Dim arch As New NotesDatabase("CN=Hub01/O=Acme", "apps/coms-archive.nsf")
+  Dim col As NotesDocumentCollection
+  Set col = s.CurrentDatabase.Search({Form = "Request" &amp; Status = "Closed"}, Nothing, 0)
+  ' copy every closed request and its responses
+  Dim doc As NotesDocument
+  Set doc = col.GetFirstDocument
+  While Not doc Is Nothing
+    Call doc.CopyToDatabase(arch)
+    Dim kids As NotesDocumentCollection
+    Set kids = doc.Responses
+    Set doc = col.GetNextDocument(doc)
+  Wend
+End Sub</lotusscript></code></agent>
+<agent name='Assign To Me'><trigger type='actionsmenu'></trigger><documentset type='all'/><code event='action'><lotusscript>Sub Initialize
+  Dim ws As New NotesUIWorkspace
+  Dim uidoc As NotesUIDocument
+  Set uidoc = ws.CurrentDocument
+  Call uidoc.FieldSetText("Assignee", ws.CurrentDatabase.Database.Parent.UserName)
+  Call uidoc.Save
+End Sub</lotusscript></code></agent>
+<agent name='Process Incoming Mail'><trigger type='newmail'></trigger><documentset type='all'/><code event='action'><formula>FIELD Form := "Request"; FIELD Status := "Open"; SELECT @All</formula></code></agent>
+<scriptlibrary name='CommonLib'><code event='library'><lotusscript>Function LookupManager(userName As String) As String
+  Dim s As New NotesSession
+  Dim nab As NotesDatabase
+  Set nab = s.GetDatabase("", "names.nsf")
+  Dim v As NotesView
+  Set v = nab.GetView("($Users)")
+  Dim p As NotesDocument
+  Set p = v.GetDocumentByKey(userName, True)
+  If Not p Is Nothing Then LookupManager = p.Manager(0)
+End Function
+
+Function BusinessDays(d1 As Variant, d2 As Variant) As Integer
+  Dim r As Variant
+  r = Evaluate({@BusinessDays(} &amp; Cstr(d1) &amp; {; } &amp; Cstr(d2) &amp; {)})
+  BusinessDays = r(0)
+End Function
+
+Sub AddLink(rt As NotesRichTextItem, doc As NotesDocument)
+  Call rt.AppendDocLink(doc, "Open request")
+End Sub</lotusscript></code></scriptlibrary>
+</database>

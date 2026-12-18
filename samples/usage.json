@@ -1,0 +1,37 @@
+{
+  "coms.nsf": {
+    "activeUsers90d": 210,
+    "businessOwner": "Registry",
+    "criticality": "high"
+  },
+  "hr-leave.nsf": {
+    "activeUsers90d": 640,
+    "businessOwner": "HR",
+    "criticality": "high"
+  },
+  "purchase.nsf": {
+    "activeUsers90d": 85,
+    "businessOwner": "Finance",
+    "criticality": "high"
+  },
+  "hr-directory.nsf": {
+    "activeUsers90d": 900,
+    "businessOwner": "HR",
+    "criticality": "medium"
+  },
+  "doclib.nsf": {
+    "activeUsers90d": 300,
+    "businessOwner": "Compliance",
+    "criticality": "medium"
+  },
+  "it-discussion.nsf": {
+    "activeUsers90d": 0,
+    "businessOwner": "IT",
+    "criticality": "low"
+  },
+  "projtrack2019.nsf": {
+    "activeUsers90d": 3,
+    "businessOwner": "PMO",
+    "criticality": "low"
+  }
+}

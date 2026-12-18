@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Employee Directory' path='apps/hr-directory.nsf' replicaid='4825700A0012BCD4'>
+<databaseinfo dbid='4825700A0012BCD4' numberofdocuments='2900'><datamodified><datetime>20261217T020000,00+05</datetime></datamodified><designmodified><datetime>20230115T100000,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Admin]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='HR Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='HR Users' level='author' type='persongroup'/></acl>
+<form name='Person'><body><richtext><par><field type='names' kind='editable' name='FullName'/></par><par><field type='keyword' kind='editable' name='Department'/></par><par><field type='text' kind='editable' name='Phone'/></par><par><field type='text' kind='editable' name='Email'/></par><par><field type='names' kind='editable' name='Manager'/></par><par><field type='richtextlite' kind='editable' name='Photo'/></par></richtext></body></form>
+<view name='(ByName)'><code event='selection'><formula>SELECT Form = "Person"</formula></code><column itemname='FullName'/><column itemname='Department'/><column itemname='Manager'/></view>
+<view name='By Department'><code event='selection'><formula>SELECT Form = "Person"</formula></code><column itemname='Department'/><column itemname='FullName'/><column itemname='Phone'/></view>
+<agent name='Nightly Directory Sync'><trigger type='scheduled'><schedule type='daily' runlocation='specific' runserver='CN=Hub01/O=Acme'/></trigger><documentset type='all'/><code event='action'><lotusscript>Sub Initialize
+  Dim s As New NotesSession
+  Dim nab As NotesDatabase
+  Set nab = s.GetDatabase("CN=Hub01/O=Acme", "names.nsf")
+  ' refresh phone and manager from the Domino Directory
+  Dim v As NotesView
+  Set v = nab.GetView("($Users)")
+End Sub</lotusscript></code></agent>
+</database>

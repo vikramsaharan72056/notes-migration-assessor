@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='Project Tracker 2019' path='apps/projtrack2019.nsf' replicaid='48256C3E0044EFA7'>
+<databaseinfo dbid='48256C3E0044EFA7' numberofdocuments='760'><datamodified><datetime>20210218T120000,00+05</datetime></datamodified><designmodified><datetime>20190110T100000,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Admin]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='PMO Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='PMO Users' level='author' type='persongroup'/></acl>
+<form name='Project'><body><richtext><par><field type='text' kind='editable' name='Name'/></par><par><field type='names' kind='editable' name='PM'/></par><par><field type='datetime' kind='editable' name='Start'/></par><par><field type='datetime' kind='editable' name='End'/></par><par><field type='keyword' kind='editable' name='Status'/></par></richtext></body></form>
+<view name='By PM'><code event='selection'><formula>SELECT Form = "Project"</formula></code><column itemname='PM'/><column itemname='Name'/><column itemname='Status'/></view>
+<agent name='Weekly Status Mail'><trigger type='scheduled'><schedule type='weekly' runlocation='specific' runserver='CN=Hub01/O=Acme'/></trigger><documentset type='all'/><code event='action'><formula>SELECT Form = "Project" &amp; Status = "Late"; @MailSend(PM; ""; ""; "Project late: " + Name; ""; "")</formula></code></agent>
+</database>

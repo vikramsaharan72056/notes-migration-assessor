@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE database>
+<database xmlns='http://www.lotus.com/dxl' version='9.0' title='HR Leave Requests' path='apps/hr-leave.nsf' replicaid='48258A2B0040D3F2'>
+<databaseinfo dbid='48258A2B0040D3F2' numberofdocuments='9800'><datamodified><datetime>20261217T091000,00+05</datetime></datamodified><designmodified><datetime>20240612T120000,00+05</datetime></designmodified></databaseinfo>
+<acl><role>[Admin]</role><role>[HRManager]</role><aclentry name='-Default-' default='true' level='noaccess'/><aclentry name='Anonymous' level='noaccess'/><aclentry name='LocalDomainServers' level='manager' type='servergroup'/><aclentry name='HR Admins' level='manager' type='persongroup'><role>[Admin]</role></aclentry><aclentry name='HR Users' level='author' type='persongroup'/></acl>
+<form name='LeaveRequest'><code event='queryopen'><lotusscript>Sub Queryopen(Source As NotesUIDocument, Mode As Integer, Isnewdoc As Variant, Continue As Variant)
+  If Isnewdoc Then
+    Dim ws As New NotesUIWorkspace
+    Dim choice As Variant
+    choice = ws.Prompt(PROMPT_OKCANCELLIST, "Leave type", "Choose the leave type", "Casual", Split("Casual,Sick,Earned", ","))
+    If Isempty(choice) Then Continue = False
+  End If
+End Sub</lotusscript></code><code event='click'><formula>@If(Days &gt; 15; @Prompt([Ok]; "Long leave"; "HR approval is also needed"); ""); @Command([FileSave]); @Command([FileCloseWindow])</formula></code><body><richtext><par><field type='names' kind='computedwhencomposed' name='Employee'><code event='defaultvalue'><formula>@UserName</formula></code></field></par><par><field type='names' kind='computedwhencomposed' name='Manager'><code event='defaultvalue'><formula>@DbLookup("":"NoCache"; "":"apps/hr-directory.nsf"; "(ByName)"; @UserName; "Manager")</formula></code></field></par><par><field type='keyword' kind='editable' name='LeaveType'/></par><par><field type='datetime' kind='editable' name='FromDate'/></par><par><field type='datetime' kind='editable' name='ToDate'/></par><par><field type='number' kind='computed' name='Days'><code event='defaultvalue'><formula>@BusinessDays(FromDate; ToDate)</formula></code></field></par><par><field type='text' kind='editable' name='Reason'/></par><par><field type='keyword' kind='editable' name='Status'><code event='defaultvalue'><formula>"Draft"</formula></code></field></par><par><field type='authors' kind='computed' name='Approvers'><code event='defaultvalue'><formula>Employee : Manager : "[HRManager]"</formula></code></field></par></richtext></body></form>
+<view name='Pending Approval'><code event='selection'><formula>SELECT Form = "LeaveRequest" &amp; Status = "Submitted"</formula></code><column itemname='Employee'/><column itemname='FromDate'/><column itemname='Days'/></view>
+<view name='By Employee'><code event='selection'><formula>SELECT Form = "LeaveRequest"</formula></code><column itemname='Employee'/><column itemname='FromDate'/><column itemname='Status'/></view>
+<agent name='Notify Manager'><trigger type='docupdate'></trigger><documentset type='all'/><code event='action'><lotusscript>Sub Initialize
+  Dim s As New NotesSession
+  Dim doc As NotesDocument
+  Set doc = s.DocumentContext
+  If doc.Status(0) = "Submitted" Then
+    Call doc.Send(False, doc.Manager)
+  End If
+End Sub</lotusscript></code></agent>
+<agent name='Yearly Balance Reset'><trigger type='scheduled'><schedule type='yearly' runlocation='specific' runserver='CN=Hub01/O=Acme'/></trigger><documentset type='all'/><code event='action'><formula>SELECT Form = "Balance"; FIELD Used := 0; @MailSend("HR Team"; ""; ""; "Balances reset"; ""; "")</formula></code></agent>
+</database>
